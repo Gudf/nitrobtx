@@ -31,6 +31,7 @@ struct NSBTXInput {
     bool combinedPalette;
     const char *path;
     const char *palettesPath;
+    int paletteIndex;
 };
 
 struct Options {
@@ -40,7 +41,6 @@ struct Options {
     MakeVecType(PaletteInputVec, struct PaletteInput) palettes;
     MakeVecType(NSBTXInputVec, struct NSBTXInput) nsbtxs;
     char *outputPath;
-    int paletteIndex;
 };
 
 void ParseOptions(int argc, char **argv, struct Options *options);

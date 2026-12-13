@@ -336,7 +336,7 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             fprintf(stderr, "Option '%s' not allowed in 'pack' mode!\n", argv[opts.optind - 1]);
             exit(1);
         case OPTION_PALETTE_IDX:
-            fprintf(stderr, "Option '%s' not allowed in 'dump' mode!\n", argv[opts.optind - 1]);
+            fprintf(stderr, "Option '%s' not allowed in 'pack' mode!\n", argv[opts.optind - 1]);
             exit(1);
         case OPTION_INVALID:
             fprintf(stderr, "Invalid option '%s': %s!\n", argv[opts.optind - 1], opts.errmsg);
@@ -376,11 +376,17 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
             if (!VecGet(options->nsbtxs, 0).spritesheet) {
                 fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 2]);
             }
-            options->paletteIndex = atoi(opts.optarg);
+            if (VecGet(options->nsbtxs, 0).combinedPalette) {
+                fprintf(stderr, "Option '%s' is incompatible with option combined-palette! \n", argv[opts.optind - 2]);
+            }
+            VecGet(options->nsbtxs, 0).paletteIndex = atoi(opts.optarg);
             break;
         case OPTION_COMBINED_PALETTE:
             if (!VecGet(options->nsbtxs, 0).spritesheet) {
                 fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 1]);
+            }
+            if (VecGet(options->nsbtxs, 0).paletteIndex != 0) {
+                fprintf(stderr, "Option '%s' is incompatible with option palette-index! \n", argv[opts.optind - 2]);
             }
             VecGet(options->nsbtxs, 0).combinedPalette = true;
             break;
@@ -426,7 +432,7 @@ static void InitOptions(struct Options *options)
     VecInit(options->textures, 8);
     VecInit(options->palettes, 8);
     VecInit(options->nsbtxs, 4);
-    options->paletteIndex = 0;
+    VecGet(options->nsbtxs, 0).paletteIndex = 0;
 }
 
 static enum TextureFormat ParseFormat(char *format)
