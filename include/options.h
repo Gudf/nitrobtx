@@ -31,6 +31,7 @@ struct NSBTXInput {
     bool combinedPalette;
     const char *path;
     const char *palettesPath;
+    int paletteIndex;
 };
 
 struct Options {

@@ -57,6 +57,7 @@ enum OptionCharacters {
     OPTION_COMBINED_PALETTE = 'c',
     OPTION_PALETTE_SUFFIX = 'S',
     OPTION_PALETTES_DIR = 'd',
+    OPTION_PALETTE_IDX = 'i',
     OPTION_KEEP_DUPLICATES = 'k',
     OPTION_INVALID = '?',
 };
@@ -89,6 +90,7 @@ static const struct optparse_long longopts_subcommands[] = {
     { "combined-palette", OPTION_COMBINED_PALETTE, OPTPARSE_NONE },
     { "palette-suffix", OPTION_PALETTE_SUFFIX, OPTPARSE_NONE },
     { "palettes-dir", OPTION_PALETTES_DIR, OPTPARSE_REQUIRED },
+    { "palette-index", OPTION_PALETTE_IDX, OPTPARSE_REQUIRED },
     { "keep-duplicates", OPTION_KEEP_DUPLICATES, OPTPARSE_NONE },
     { "help", OPTION_HELP, OPTPARSE_NONE },
     { "version", OPTION_VERSION, OPTPARSE_NONE },
@@ -333,6 +335,9 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
         case OPTION_PALETTES_DIR:
             fprintf(stderr, "Option '%s' not allowed in 'pack' mode!\n", argv[opts.optind - 1]);
             exit(1);
+        case OPTION_PALETTE_IDX:
+            fprintf(stderr, "Option '%s' not allowed in 'pack' mode!\n", argv[opts.optind - 1]);
+            exit(1);
         case OPTION_INVALID:
             fprintf(stderr, "Invalid option '%s': %s!\n", argv[opts.optind - 1], opts.errmsg);
             PrintUsage(stderr, progName);
@@ -356,6 +361,8 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
 
     int opt;
     VecAppend(options->nsbtxs, (struct NSBTXInput) { 0 });
+    VecGet(options->nsbtxs, 0).paletteIndex = 0;
+    
     while ((opt = optparse_long(&opts, longopts_subcommands, NULL)) != -1) {
         switch (opt) {
         case OPTION_SPRITESHEET:
@@ -367,9 +374,21 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
             }
             VecGet(options->nsbtxs, 0).palettesPath = opts.optarg;
             break;
+        case OPTION_PALETTE_IDX:
+            if (!VecGet(options->nsbtxs, 0).spritesheet) {
+                fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 2]);
+            }
+            if (VecGet(options->nsbtxs, 0).combinedPalette) {
+                fprintf(stderr, "Option '%s' is incompatible with option combined-palette! \n", argv[opts.optind - 2]);
+            }
+            VecGet(options->nsbtxs, 0).paletteIndex = atoi(opts.optarg);
+            break;
         case OPTION_COMBINED_PALETTE:
             if (!VecGet(options->nsbtxs, 0).spritesheet) {
                 fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 1]);
+            }
+            if (VecGet(options->nsbtxs, 0).paletteIndex != 0) {
+                fprintf(stderr, "Option '%s' is incompatible with option palette-index! \n", argv[opts.optind - 2]);
             }
             VecGet(options->nsbtxs, 0).combinedPalette = true;
             break;
