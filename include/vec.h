@@ -33,13 +33,13 @@
         (__vec).data = calloc(__size, sizeof((__vec).data[0])); \
     } while (0)
 
-#define VecAppend(__vec, __elem)                                                          \
+#define VecAppend(__vec, ...)                                                             \
     do {                                                                                  \
         if ((__vec).n >= (__vec).size) {                                                  \
             (__vec).size = (__vec).size == 0 ? 1 : (__vec).size * 2;                      \
             (__vec).data = realloc((__vec).data, (__vec).size * sizeof((__vec).data[0])); \
         }                                                                                 \
-        (__vec).data[(__vec).n++] = (__elem);                                             \
+        (__vec).data[(__vec).n++] = (__VA_ARGS__);                                        \
     } while (0)
 
 #define VecGet(__vec, __n) ((__vec).data[(__n)])

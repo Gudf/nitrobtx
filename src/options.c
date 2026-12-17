@@ -176,15 +176,21 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
         switch ((enum OptionCharacters)opt) {
         case OPTION_TEXTURE:
             curr = CURRENT_INPUT_TEXTURE;
-            VecAppend(options->textures, (struct TextureInput) { .path = opts.optarg });
-            VecLast(options->textures).transparent = TRANSPARENT_AUTO;
-            VecLast(options->textures).palIdx = -1;
-            VecLast(options->textures).format = TEX_FORMAT_AUTO;
+            VecAppend(options->textures,
+                (struct TextureInput) {
+                    .path = opts.optarg,
+                    .transparent = TRANSPARENT_AUTO,
+                    .palIdx = -1,
+                    .format = TEX_FORMAT_AUTO,
+                });
             break;
         case OPTION_PALETTE:
             curr = CURRENT_INPUT_PALETTE;
-            VecAppend(options->palettes, (struct PaletteInput) { .path = opts.optarg });
-            VecLast(options->palettes).inputType = INPUT_TYPE_AUTO;
+            VecAppend(options->palettes,
+                (struct PaletteInput) {
+                    .path = opts.optarg,
+                    .inputType = INPUT_TYPE_AUTO,
+                });
             break;
         case OPTION_NAME:
             switch (curr) {
@@ -296,9 +302,12 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
                 exit(1);
             }
             curr = CURRENT_INPUT_PALETTE;
-            VecAppend(options->palettes, (struct PaletteInput) { .inputType = INPUT_TYPE_PNG });
-            VecLast(options->palettes).path = VecLast(options->textures).path;
-            VecLast(options->palettes).name = VecLast(options->textures).name;
+            VecAppend(options->palettes,
+                (struct PaletteInput) {
+                    .inputType = INPUT_TYPE_PNG,
+                    .path = VecLast(options->textures).path,
+                    .name = VecLast(options->textures).name,
+                });
             VecLast(options->textures).palIdx = options->palettes.n - 1;
             break;
         case OPTION_REPEAT_PALETTE:
@@ -361,7 +370,6 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
 
     int opt;
     VecAppend(options->nsbtxs, (struct NSBTXInput) { 0 });
-    VecGet(options->nsbtxs, 0).paletteIndex = 0;
 
     while ((opt = optparse_long(&opts, longopts_subcommands, NULL)) != -1) {
         switch (opt) {

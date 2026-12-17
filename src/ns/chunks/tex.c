@@ -253,16 +253,17 @@ static int ReadTextures(FILE *file, struct NSChunkTexHeader *header, struct NSCh
 
     VecInit(chunk->textures, texturesDict->entryCount);
     for (int i = 0; i < texturesDict->entryCount; i++) {
-        VecAppend(chunk->textures, (struct Texture) { 0 });
-        struct Texture *tex = &(VecLast(chunk->textures));
-        tex->name = texturesDict->names[i];
-
         struct TextureDictData texMetadata = ((struct TextureDictData *)texturesDict->data)[i];
 
-        tex->format = texMetadata.format;
-        tex->width = texMetadata.width;
-        tex->height = texMetadata.height;
-        tex->transparent = texMetadata.transparent;
+        VecAppend(chunk->textures,
+            (struct Texture) {
+                .name = texturesDict->names[i],
+                .format = texMetadata.format,
+                .width = texMetadata.width,
+                .height = texMetadata.height,
+                .transparent = texMetadata.transparent,
+            });
+        struct Texture *tex = &(VecLast(chunk->textures));
 
         int texelCount = (8 << texMetadata.tSize) * (8 << texMetadata.sSize);
         tex->dataByteCount = (texelCount * GetTexelSizeForTexFmt(texMetadata.format)) / 8;
