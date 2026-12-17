@@ -14,11 +14,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <errno.h>
 #include <libgen.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "errors.h"
@@ -34,6 +36,7 @@
 static int DumpBTX(struct Options *options);
 static int PackBTX(struct Options *options);
 static char *ExtractFileNameFromPath(const char *path);
+static enum ErrorCode EnsureDirectoryExists(const char *path);
 
 int main(int argc, char **argv)
 {
@@ -91,9 +94,19 @@ static int DumpBTX(struct Options *options)
     if (VecGet(options->nsbtxs, 0).spritesheet) {
         res = TexChunkToPNGSpritesheet(container.chunks[0].texChunk, options->outputPath, VecGet(options->nsbtxs, 0).combinedPalette, VecGet(options->nsbtxs, 0).paletteIndex);
         if (res == ERR_CODE_OK && VecGet(options->nsbtxs, 0).palettesPath) {
+
+            res = EnsureDirectoryExists(options->outputPath);
+            if (res != ERR_CODE_OK) {
+                fprintf(stderr, "Palettes will not be dumped as a result.\n");
+                return res;
+            }
             res = TexChunkPalettesToDirectory(container.chunks[0].texChunk, VecGet(options->nsbtxs, 0).palettesPath);
         }
     } else {
+        res = EnsureDirectoryExists(options->outputPath);
+        if (res != ERR_CODE_OK) {
+            return res;
+        }
         res = TexChunkToDirectory(container.chunks[0].texChunk, options->outputPath);
     }
 
@@ -184,4 +197,30 @@ static char *ExtractFileNameFromPath(const char *path)
     sprintf(fileName, "%.*s", fileNameLen, &path[lastSepIdx]);
 
     return fileName;
+}
+
+static enum ErrorCode EnsureDirectoryExists(const char *path)
+{
+    if (mkdir(path, S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) == -1) {
+        switch (errno) {
+        case EEXIST:
+            return ERR_CODE_OK;
+        // case ENOENT: {
+        //     char *path_copy = strdup(path);
+        //
+        //     enum ErrorCode err = EnsureDirectoryExists(dirname(path_copy));
+        //
+        //     free(path_copy);
+        //     if (err != ERR_CODE_OK) {
+        //         return ERR_CODE_FAILED_CREATE_DIR;
+        //     }
+        //     EnsureDirectoryExists(path);
+        //     return ERR_CODE_OK;
+        // }
+        default:
+            fprintf(stderr, "Could not create directory '%s': %s.\n", path, strerror(errno));
+            return ERR_CODE_FAILED_CREATE_DIR;
+        }
+    }
+    return ERR_CODE_OK;
 }
