@@ -199,9 +199,15 @@ static char *ExtractFileNameFromPath(const char *path)
     return fileName;
 }
 
+#ifdef _WIN32
+#define MakeDirectory(path, mode) mkdir(path)
+#else
+#define MakeDirectory(path, mode) mkdir(path, mode)
+#endif
+
 static enum ErrorCode EnsureDirectoryExists(const char *path)
 {
-    if (mkdir(path, S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) == -1) {
+    if (MakeDirectory(path, S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) == -1) {
         switch (errno) {
         case EEXIST:
             return ERR_CODE_OK;
