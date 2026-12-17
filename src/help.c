@@ -88,4 +88,6 @@ void PrintUsage(FILE *out, char *progPath)
     fprintf(out, " --combined-palette, -c       If '--spritesheet' is passed, combine all the palettes in the input\n");
     fprintf(out, "                              into a single PNG and applies the corresponding colors to each frame.\n");
     fprintf(out, "                              Requires the number of textures and the number of palettes to be equal.\n");
+    fprintf(out, " --palette-index <idx>        If '--spritesheet' is passed, use the palette with the given index\n");
+    fprintf(out, "  -i <idx>                    instead of the first one.\n");
 }

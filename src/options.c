@@ -362,7 +362,7 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
     int opt;
     VecAppend(options->nsbtxs, (struct NSBTXInput) { 0 });
     VecGet(options->nsbtxs, 0).paletteIndex = 0;
-    
+
     while ((opt = optparse_long(&opts, longopts_subcommands, NULL)) != -1) {
         switch (opt) {
         case OPTION_SPRITESHEET:
@@ -388,7 +388,7 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
                 fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 1]);
             }
             if (VecGet(options->nsbtxs, 0).paletteIndex != 0) {
-                fprintf(stderr, "Option '%s' is incompatible with option palette-index! \n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '%s' is incompatible with option palette-index! \n", argv[opts.optind - 1]);
             }
             VecGet(options->nsbtxs, 0).combinedPalette = true;
             break;
