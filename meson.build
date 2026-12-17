@@ -4,7 +4,7 @@ project(
     meson_version: '>=1.1',
     license: 'LGPLv3',
     license_files: 'LICENSE',
-    version: '0.0.3',
+    version: '0.0.4',
     default_options: [
         'buildtype=release',
         'warning_level=1',
