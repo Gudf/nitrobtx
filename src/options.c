@@ -361,6 +361,8 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
 
     int opt;
     VecAppend(options->nsbtxs, (struct NSBTXInput) { 0 });
+    VecGet(options->nsbtxs, 0).paletteIndex = 0;
+    
     while ((opt = optparse_long(&opts, longopts_subcommands, NULL)) != -1) {
         switch (opt) {
         case OPTION_SPRITESHEET:
@@ -432,7 +434,6 @@ static void InitOptions(struct Options *options)
     VecInit(options->textures, 8);
     VecInit(options->palettes, 8);
     VecInit(options->nsbtxs, 4);
-    VecGet(options->nsbtxs, 0).paletteIndex = 0;
 }
 
 static enum TextureFormat ParseFormat(char *format)
