@@ -136,7 +136,7 @@ void ParseOptions(int argc, char **argv, struct Options *options)
             PrintVersion(stdout);
             exit(0);
         case OPTION_INVALID:
-            fprintf(stderr, "Invalid option %s: %s!\nOnly '--help' and '--version' can be passed before a subcommand.\n", argv[opts.optind], opts.errmsg);
+            fprintf(stderr, "Invalid option '%s': %s!\nOnly '--help' and '--version' can be passed before a subcommand.\n", argv[opts.optind], opts.errmsg);
             PrintUsage(stderr, argv[0]);
             exit(1);
         }
@@ -171,8 +171,9 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
     optparse_init(&opts, argv);
 
     int opt;
+    int longopt_idx;
     enum CurrentInput curr = CURRENT_INPUT_NONE;
-    while ((opt = optparse_long(&opts, longopts_subcommands, NULL)) != -1) {
+    while ((opt = optparse_long(&opts, longopts_subcommands, &longopt_idx)) != -1) {
         switch ((enum OptionCharacters)opt) {
         case OPTION_TEXTURE:
             curr = CURRENT_INPUT_TEXTURE;
@@ -209,20 +210,20 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
                 VecLast(options->palettes).name = opts.optarg;
                 break;
             default:
-                fprintf(stderr, "Option '%s' can only be passed after a texture or palette input!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture or palette input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             break;
         case OPTION_NAMES_FILE:
             if (curr != CURRENT_INPUT_TEXTURE || VecLast(options->textures).spritesheet == false) {
-                fprintf(stderr, "For texture at %s: '%s' is only valid for spritesheet textures!\n", VecLast(options->textures).path, argv[opts.optind - 2]);
+                fprintf(stderr, "For texture at %s: option '--%s'/'-%c' is only valid for spritesheet textures!\n", VecLast(options->textures).path, longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->textures).namesFile = opts.optarg;
             break;
         case OPTION_FORMAT:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             enum TextureFormat fmt = ParseFormat(opts.optarg);
@@ -234,32 +235,32 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             break;
         case OPTION_TRANSPARENT:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->textures).transparent = 1;
             break;
         case OPTION_NO_TRANSPARENT:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->textures).transparent = 0;
             break;
         case OPTION_TRANSPARENCY_MAP:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             if (VecLast(options->textures).format != TEX_FORMAT_A3I5_TRANS || VecLast(options->textures).format != TEX_FORMAT_A5I3_TRANS) {
-                fprintf(stderr, "For texture at %s: option '%s' can only be used with one of the paletted formats with transparency (A3I5/A5I3)!\n", VecLast(options->textures).path, argv[opts.optind - 2]);
+                fprintf(stderr, "For texture at %s: option '--%s'/'-%c' can only be used with one of the paletted formats with transparency (A3I5/A5I3)!\n", VecLast(options->textures).path, longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->textures).transparencyInput = opts.optarg;
             break;
         case OPTION_SPRITESHEET:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->textures).spritesheet = true;
@@ -268,11 +269,11 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             break;
         case OPTION_NUM_FRAMES:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             if (!VecLast(options->textures).spritesheet) {
-                fprintf(stderr, "For texture at %s: '%s' is only valid for spritesheet textures!\n", VecLast(options->textures).path, argv[opts.optind - 2]);
+                fprintf(stderr, "For texture at %s: option '--%s'/'-%c' is only valid for spritesheet textures!\n", VecLast(options->textures).path, longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             if (VecLast(options->textures).frameHeight != -1) {
@@ -283,11 +284,11 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             break;
         case OPTION_FRAME_HEIGHT:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             if (!VecLast(options->textures).spritesheet) {
-                fprintf(stderr, "For texture at %s: '%s' is only valid for spritesheet textures!\n", VecLast(options->textures).path, argv[opts.optind - 2]);
+                fprintf(stderr, "For texture at %s: '--%s'/'-%c' is only valid for spritesheet textures!\n", VecLast(options->textures).path, longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             if (VecLast(options->textures).numFrames != -1) {
@@ -298,7 +299,7 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             break;
         case OPTION_EXTRACT_PALETTE:
             if (curr != CURRENT_INPUT_TEXTURE) {
-                fprintf(stderr, "Option '%s' can only be passed after a texture input!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a texture input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             curr = CURRENT_INPUT_PALETTE;
@@ -312,14 +313,14 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             break;
         case OPTION_REPEAT_PALETTE:
             if (curr != CURRENT_INPUT_PALETTE || !(VecLast(options->palettes).inputType == INPUT_TYPE_PNG && VecLast(options->textures).spritesheet)) {
-                fprintf(stderr, "Option '%s' can only be passed after a spritesheet texture palette input!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a spritesheet texture palette input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->palettes).multiPalMode = MULTI_PALETTE_REPEAT;
             break;
         case OPTION_COMBINED_PALETTE:
             if (curr != CURRENT_INPUT_PALETTE || !(VecLast(options->palettes).inputType == INPUT_TYPE_PNG && VecLast(options->textures).spritesheet)) {
-                fprintf(stderr, "Option '%s' can only be passed after a spritesheet texture palette input!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a spritesheet texture palette input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->palettes).multiPalMode = MULTI_PALETTE_SPLIT;
@@ -327,7 +328,7 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             break;
         case OPTION_PALETTE_SUFFIX:
             if (curr != CURRENT_INPUT_PALETTE) {
-                fprintf(stderr, "Option '%s' can only be passed after a palette input!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' can only be passed after a palette input!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
                 exit(1);
             }
             VecLast(options->palettes).addSuffix = true;
@@ -342,10 +343,10 @@ static void ParsePackOptions(char *progName, char **argv, struct Options *option
             PrintVersion(stdout);
             exit(0);
         case OPTION_PALETTES_DIR:
-            fprintf(stderr, "Option '%s' not allowed in 'pack' mode!\n", argv[opts.optind - 1]);
+            fprintf(stderr, "Option '--%s'/'-%c' not allowed in 'pack' mode!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             exit(1);
         case OPTION_PALETTE_IDX:
-            fprintf(stderr, "Option '%s' not allowed in 'pack' mode!\n", argv[opts.optind - 1]);
+            fprintf(stderr, "Option '--%s'/'-%c' not allowed in 'pack' mode!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             exit(1);
         case OPTION_INVALID:
             fprintf(stderr, "Invalid option '%s': %s!\n", argv[opts.optind - 1], opts.errmsg);
@@ -369,34 +370,35 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
     optparse_init(&opts, argv);
 
     int opt;
+    int longopt_idx;
     VecAppend(options->nsbtxs, (struct NSBTXInput) { 0 });
 
-    while ((opt = optparse_long(&opts, longopts_subcommands, NULL)) != -1) {
+    while ((opt = optparse_long(&opts, longopts_subcommands, &longopt_idx)) != -1) {
         switch (opt) {
         case OPTION_SPRITESHEET:
             VecGet(options->nsbtxs, 0).spritesheet = true;
             break;
         case OPTION_PALETTES_DIR:
             if (!VecGet(options->nsbtxs, 0).spritesheet) {
-                fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Options '--%s'/'-%c' can only be used with a spritesheet NSBTX!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             }
             VecGet(options->nsbtxs, 0).palettesPath = opts.optarg;
             break;
         case OPTION_PALETTE_IDX:
             if (!VecGet(options->nsbtxs, 0).spritesheet) {
-                fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 2]);
+                fprintf(stderr, "Options '--%s'/'-%c' can only be used with a spritesheet NSBTX!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             }
             if (VecGet(options->nsbtxs, 0).combinedPalette) {
-                fprintf(stderr, "Option '%s' is incompatible with option combined-palette! \n", argv[opts.optind - 2]);
+                fprintf(stderr, "Option '--%s'/'-%c' is incompatible with option combined-palette! \n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             }
             VecGet(options->nsbtxs, 0).paletteIndex = atoi(opts.optarg);
             break;
         case OPTION_COMBINED_PALETTE:
             if (!VecGet(options->nsbtxs, 0).spritesheet) {
-                fprintf(stderr, "Options %s can only be used with a spritesheet NSBTX!\n", argv[opts.optind - 1]);
+                fprintf(stderr, "Options '--%s'/'-%c' can only be used with a spritesheet NSBTX!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             }
             if (VecGet(options->nsbtxs, 0).paletteIndex != 0) {
-                fprintf(stderr, "Option '%s' is incompatible with option palette-index! \n", argv[opts.optind - 1]);
+                fprintf(stderr, "Option '--%s'/'-%c' is incompatible with option palette-index! \n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             }
             VecGet(options->nsbtxs, 0).combinedPalette = true;
             break;
@@ -411,7 +413,7 @@ static void ParseDumpOptions(char *progName, char **argv, struct Options *option
             PrintUsage(stderr, progName);
             exit(1);
         default:
-            fprintf(stderr, "Option '%s' not allowed in 'dump' mode!\n", argv[opts.optind - 1]);
+            fprintf(stderr, "Option '--%s'/'-%c' not allowed in 'dump' mode!\n", longopts_subcommands[longopt_idx].longname, longopts_subcommands[longopt_idx].shortname);
             exit(1);
         }
     }
